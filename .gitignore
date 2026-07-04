@@ -141,3 +141,11 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# VSCode 配置目录
+.vscode/
+# VSCode 工作区缓存
+*.code-workspace
+# VSCode 日志、临时文件
+.vscode/**/*.log
+.vscode/.cache

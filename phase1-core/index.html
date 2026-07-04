@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GSAP 第一阶段：Core 基础</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: #0f1117;
+    color: #e1e4e8;
+    line-height: 1.6;
+  }
+
+  header {
+    padding: 48px 24px 32px;
+    text-align: center;
+    border-bottom: 1px solid #21262d;
+  }
+  header h1 { font-size: 28px; font-weight: 600; color: #58a6ff; }
+  header p  { margin-top: 8px; color: #8b949e; font-size: 15px; }
+
+  .container { max-width: 860px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* ---- exercise card ---- */
+  .exercise {
+    margin-top: 40px;
+    background: #161b22;
+    border: 1px solid #21262d;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .exercise-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid #21262d;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .exercise-num {
+    width: 28px; height: 28px;
+    background: #1f6feb; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; flex-shrink: 0;
+  }
+  .exercise-header h2 { font-size: 17px; font-weight: 600; }
+  .exercise-header .tag {
+    margin-left: auto;
+    font-size: 12px;
+    background: #21262d; color: #8b949e;
+    padding: 3px 10px; border-radius: 12px;
+  }
+
+  .demo-area {
+    padding: 28px 22px;
+    min-height: 140px;
+    display: flex; align-items: center; gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  /* ---- shared demo elements ---- */
+  .box {
+    width: 60px; height: 60px;
+    background: #1f6feb; border-radius: 6px;
+  }
+  .box.purple { background: #8957e5; }
+  .box.green  { background: #3fb950; }
+  .box.orange { background: #d29922; }
+  .box.red    { background: #f85149; }
+  .box.teal   { background: #39d353; }
+
+  .circle {
+    width: 60px; height: 60px;
+    background: #db61a2; border-radius: 50%;
+  }
+
+  .card {
+    width: 80px; height: 100px;
+    background: #1f6feb; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; flex-shrink: 0;
+  }
+
+  .btn-row {
+    padding: 0 22px 18px;
+    display: flex; gap: 10px; flex-wrap: wrap;
+  }
+  .btn {
+    padding: 7px 18px;
+    font-size: 13px; font-family: inherit;
+    border: 1px solid #30363d; border-radius: 6px;
+    background: #21262d; color: #c9d1d9; cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn:hover { background: #30363d; }
+  .btn.primary { background: #238636; border-color: #2ea043; }
+  .btn.primary:hover { background: #2ea043; }
+
+  .code-block {
+    margin: 0 22px 18px;
+    background: #0d1117; border: 1px solid #21262d;
+    border-radius: 6px; overflow: hidden;
+  }
+  .code-block summary {
+    padding: 8px 14px; font-size: 13px; color: #8b949e; cursor: pointer;
+    user-select: none;
+  }
+  .code-block pre {
+    padding: 14px; font-size: 13px; overflow-x: auto;
+    font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+    color: #c9d1d9;
+    line-height: 1.55; white-space: pre;
+    border-top: 1px solid #21262d;
+  }
+  .code-block pre .kw { color: #ff7b72; }
+  .code-block pre .fn { color: #d2a8ff; }
+  .code-block pre .str { color: #a5d6ff; }
+  .code-block pre .num { color: #79c0ff; }
+  .code-block pre .cmt { color: #8b949e; font-style: italic; }
+
+  .tip {
+    margin: 0 22px 14px; padding: 10px 14px;
+    background: #1a2332; border-left: 3px solid #1f6feb;
+    border-radius: 0 4px 4px 0; font-size: 13px; color: #8b949e;
+  }
+
+  /* exercise-specific */
+  .ease-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ease-btn {
+    padding: 5px 12px; font-size: 12px; font-family: inherit;
+    border: 1px solid #30363d; border-radius: 4px;
+    background: #21262d; color: #c9d1d9; cursor: pointer;
+  }
+  .ease-btn.active { background: #1f6feb; border-color: #388bfd; }
+
+  .stagger-grid {
+    display: flex; gap: 10px; flex-wrap: wrap;
+  }
+
+  .status-bar {
+    font-size: 12px; color: #8b949e;
+    padding: 4px 0;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>第一阶段：GSAP Core 基础</h1>
+  <p>掌握 gsap.to() / gsap.from() / gsap.fromTo()、Easing、Transform 和 Stagger</p>
+</header>
+
+<div class="container">
+
+<!-- ==================== Exercise 1 ==================== -->
+<section class="exercise" id="ex1">
+  <div class="exercise-header">
+    <span class="exercise-num">1</span>
+    <h2>gsap.to() — 从当前状态动画到目标</h2>
+    <span class="tag">核心方法</span>
+  </div>
+
+  <div class="demo-area" id="ex1-demo">
+    <div class="box" id="ex1-box"></div>
+    <span class="status-bar" id="ex1-status">点击按钮触发动画</span>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn primary" onclick="ex1_move()">向右移动</button>
+    <button class="btn" onclick="ex1_reset()">重置</button>
+    <button class="btn" onclick="ex1_scale()">放大</button>
+    <button class="btn" onclick="ex1_combo()">组合动画</button>
+  </div>
+
+  <details class="code-block" open>
+    <summary>查看代码</summary>
+    <pre><span class="cmt">// gsap.to(target, { vars }) — 从当前位置动画到目标值</span>
+<span class="kw">gsap</span>.<span class="fn">to</span>(<span class="str">"#ex1-box"</span>, {
+  <span class="kw">x</span>: <span class="num">200</span>,          <span class="cmt">// 向右移动 200px (transform, 高性能)</span>
+  <span class="kw">duration</span>: <span class="num">1</span>,     <span class="cmt">// 持续时间 1 秒</span>
+  <span class="kw">ease</span>: <span class="str">"power2.out"</span> <span class="cmt">// 缓动: 先快后慢</span>
+});</pre>
+  </details>
+
+  <div class="tip">gsap.to() 是使用频率最高的方法。target 可以是选择器字符串、DOM 元素、或元素数组。vars 里的属性名用 <b>camelCase</b>。</div>
+</section>
+
+<!-- ==================== Exercise 2 ==================== -->
+<section class="exercise" id="ex2">
+  <div class="exercise-header">
+    <span class="exercise-num">2</span>
+    <h2>gsap.from() &amp; gsap.fromTo() — 入场动画与精确控制</h2>
+    <span class="tag">核心方法</span>
+  </div>
+
+  <div class="demo-area" id="ex2-demo">
+    <div class="circle" id="ex2-circle" style="opacity:0"></div>
+    <div class="box purple" id="ex2-box" style="opacity:0"></div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn primary" onclick="ex2_from()">gsap.from() 弹入</button>
+    <button class="btn" onclick="ex2_fromTo()">gsap.fromTo() 精确</button>
+    <button class="btn" onclick="ex2_reset()">重置</button>
+  </div>
+
+  <details class="code-block">
+    <summary>查看代码</summary>
+    <pre><span class="cmt">// gsap.from() — 从指定状态动画到当前状态 (适合入场效果)</span>
+<span class="kw">gsap</span>.<span class="fn">from</span>(<span class="str">"#ex2-circle"</span>, {
+  <span class="kw">scale</span>: <span class="num">0</span>,        <span class="cmt">// 从 scale=0 开始</span>
+  <span class="kw">y</span>: <span class="num">-80</span>,          <span class="cmt">// 从上方 80px 处</span>
+  <span class="kw">opacity</span>: <span class="num">0</span>,      <span class="cmt">// 从完全透明</span>
+  <span class="kw">duration</span>: <span class="num">0.8</span>,
+  <span class="kw">ease</span>: <span class="str">"back.out(1.7)"</span> <span class="cmt">// 带回弹的缓动</span>
+});
+
+<span class="cmt">// gsap.fromTo() — 显式指定起点和终点</span>
+<span class="kw">gsap</span>.<span class="fn">fromTo</span>(<span class="str">"#ex2-box"</span>,
+  { <span class="kw">x</span>: -<span class="num">200</span>, <span class="kw">rotation</span>: -<span class="num">180</span>, <span class="kw">opacity</span>: <span class="num">0</span> },  <span class="cmt">// 起点</span>
+  { <span class="kw">x</span>: <span class="num">0</span>, <span class="kw">rotation</span>: <span class="num">0</span>, <span class="kw">opacity</span>: <span class="num">1</span>, <span class="kw">duration</span>: <span class="num">1</span> }  <span class="cmt">// 终点</span>
+);</pre>
+  </details>
+
+  <div class="tip">gsap.from() 把 vars 里的值当成<b>起点</b>，元素当前位置是<b>终点</b>。gsap.fromTo() 则完全自己定义起止，不依赖元素当前状态。</div>
+</section>
+
+<!-- ==================== Exercise 3 ==================== -->
+<section class="exercise" id="ex3">
+  <div class="exercise-header">
+    <span class="exercise-num">3</span>
+    <h2>Easing — 缓动函数让动画「活」起来</h2>
+    <span class="tag">核心概念</span>
+  </div>
+
+  <div class="demo-area" id="ex3-demo">
+    <div class="box" id="ex3-box" style="position:relative"></div>
+    <span class="status-bar" id="ex3-status">当前: power2.out (默认)</span>
+  </div>
+
+  <div class="btn-row" style="flex-direction:column; gap:6px;">
+    <div class="ease-row">
+      <button class="ease-btn active" onclick="ex3_ease('power2.out', this)">power2.out</button>
+      <button class="ease-btn" onclick="ex3_ease('power3.inOut', this)">power3.inOut</button>
+      <button class="ease-btn" onclick="ex3_ease('back.out(1.7)', this)">back.out(1.7)</button>
+      <button class="ease-btn" onclick="ex3_ease('elastic.out(1,0.3)', this)">elastic.out</button>
+    </div>
+    <div class="ease-row">
+      <button class="ease-btn" onclick="ex3_ease('bounce.out', this)">bounce.out</button>
+      <button class="ease-btn" onclick="ex3_ease('none', this)">none (线性)</button>
+      <button class="ease-btn" onclick="ex3_ease('power1.in', this)">power1.in</button>
+      <button class="ease-btn" onclick="ex3_ease('expo.inOut', this)">expo.inOut</button>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn primary" onclick="ex3_run()">运行动画</button>
+    <button class="btn" onclick="ex3_reset()">重置</button>
+  </div>
+
+  <details class="code-block">
+    <summary>查看代码</summary>
+    <pre><span class="kw">gsap</span>.<span class="fn">to</span>(<span class="str">"#ex3-box"</span>, {
+  <span class="kw">x</span>: <span class="num">300</span>,
+  <span class="kw">duration</span>: <span class="num">1.5</span>,
+  <span class="kw">ease</span>: <span class="str">"elastic.out(1, 0.3)"</span>  <span class="cmt">// 弹性缓动: (振幅, 周期)</span>
+});</pre>
+  </details>
+
+  <div class="tip">
+    GSAP 内置 12 种缓动族: power1~power4, back, bounce, circ, elastic, expo, sine + none。<br>
+    每个族有 <b>.in</b> / <b>.out</b> / <b>.inOut</b> 三种变体。带参数的如 <code>back.out(1.7)</code> 控制回弹强度。
+  </div>
+</section>
+
+<!-- ==================== Exercise 4 ==================== -->
+<section class="exercise" id="ex4">
+  <div class="exercise-header">
+    <span class="exercise-num">4</span>
+    <h2>Transform 属性 — x / y / scale / rotation / autoAlpha</h2>
+    <span class="tag">核心概念</span>
+  </div>
+
+  <div class="demo-area" id="ex4-demo">
+    <div class="box" id="ex4-box"></div>
+    <div class="box purple" id="ex4-box2"></div>
+    <span class="status-bar" id="ex4-status">transform 属性走 GPU 合成层，性能最优</span>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn primary" onclick="ex4_move()">x / y 位移</button>
+    <button class="btn" onclick="ex4_rotate()">rotation 旋转</button>
+    <button class="btn" onclick="ex4_scale()">scale 缩放</button>
+    <button class="btn" onclick="ex4_fade()">autoAlpha 淡出</button>
+    <button class="btn" onclick="ex4_reset()">重置</button>
+  </div>
+
+  <details class="code-block">
+    <summary>查看代码</summary>
+    <pre><span class="cmt">// x/y 用 translate 实现，比 left/top 性能好得多</span>
+<span class="kw">gsap</span>.<span class="fn">to</span>(<span class="str">"#ex4-box"</span>, { <span class="kw">x</span>: <span class="num">200</span>, <span class="kw">y</span>: -<span class="num">40</span>, <span class="kw">duration</span>: <span class="num">1</span> });
+
+<span class="cmt">// rotation: 默认单位度，"360_cw" 表示顺时针旋转</span>
+<span class="kw">gsap</span>.<span class="fn">to</span>(<span class="str">"#ex4-box"</span>, { <span class="kw">rotation</span>: <span class="num">360</span>, <span class="kw">duration</span>: <span class="num">1</span> });
+
+<span class="cmt">// scale 同时影响 X 和 Y</span>
+<span class="kw">gsap</span>.<span class="fn">to</span>(<span class="str">"#ex4-box"</span>, { <span class="kw">scale</span>: <span class="num">1.5</span>, <span class="kw">duration</span>: <span class="num">0.5</span>, <span class="kw">yoyo</span>: <span class="kw">true</span>, <span class="kw">repeat</span>: <span class="num">1</span> });
+
+<span class="cmt">// autoAlpha: opacity 变 0 后自动设置 visibility:hidden，避免遮挡点击</span>
+<span class="kw">gsap</span>.<span class="fn">to</span>(<span class="str">"#ex4-box"</span>, { <span class="kw">autoAlpha</span>: <span class="num">0</span>, <span class="kw">duration</span>: <span class="num">0.8</span> });</pre>
+  </details>
+
+  <div class="tip">
+    优先用 <b>x/y</b> 而非 <b>left/top</b>（避免触发布局重排），用 <b>autoAlpha</b> 而非 <b>opacity</b>（透明度 0 时自动隐藏）。
+  </div>
+</section>
+
+<!-- ==================== Exercise 5 ==================== -->
+<section class="exercise" id="ex5">
+  <div class="exercise-header">
+    <span class="exercise-num">5</span>
+    <h2>Stagger — 批量元素的错位动画</h2>
+    <span class="tag">核心概念</span>
+  </div>
+
+  <div class="demo-area" id="ex5-demo">
+    <div class="stagger-grid" id="ex5-grid">
+      <div class="card">1</div>
+      <div class="card purple">2</div>
+      <div class="card green">3</div>
+      <div class="card orange">4</div>
+      <div class="card red">5</div>
+      <div class="card teal">6</div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn primary" onclick="ex5_simple()">简单 stagger</button>
+    <button class="btn" onclick="ex5_from()">from "center"</button>
+    <button class="btn" onclick="ex5_random()">from "random"</button>
+    <button class="btn" onclick="ex5_amount()">amount 总量</button>
+    <button class="btn" onclick="ex5_reset()">重置</button>
+  </div>
+
+  <details class="code-block">
+    <summary>查看代码</summary>
+    <pre><span class="cmt">// 最简单的 stagger: 每个元素间隔 0.1s</span>
+<span class="kw">gsap</span>.<span class="fn">to</span>(<span class="str">".card"</span>, {
+  <span class="kw">y</span>: -<span class="num">20</span>, <span class="kw">stagger</span>: <span class="num">0.1</span>, <span class="kw">duration</span>: <span class="num">0.5</span>
+});
+
+<span class="cmt">// 对象形式: from 控制起始元素, amount 控制总间隔</span>
+<span class="kw">gsap</span>.<span class="fn">from</span>(<span class="str">".card"</span>, {
+  <span class="kw">y</span>: <span class="num">60</span>, <span class="kw">opacity</span>: <span class="num">0</span>,
+  <span class="kw">stagger</span>: { <span class="kw">amount</span>: <span class="num">0.6</span>, <span class="kw">from</span>: <span class="str">"center"</span> },
+  <span class="kw">duration</span>: <span class="num">0.5</span>, <span class="kw">ease</span>: <span class="str">"back.out(1.7)"</span>
+});</pre>
+  </details>
+
+  <div class="tip">
+    stagger 是 GSAP 最常用的特性之一。用 <b>amount</b> 控制总时长、用 <b>from</b> 控制起始位置（start / center / end / edges / random）。
+  </div>
+</section>
+
+</div>
+
+<script>
+// ==================== Exercise 1 ====================
+function ex1_move() {
+  gsap.to("#ex1-box", { x: 200, duration: 1, ease: "power2.out" });
+  document.getElementById("ex1-status").textContent = "x: 200, duration: 1, ease: power2.out";
+}
+function ex1_scale() {
+  gsap.to("#ex1-box", { scale: 1.5, duration: 0.6, ease: "back.out(1.7)" });
+  document.getElementById("ex1-status").textContent = "scale: 1.5, ease: back.out(1.7)";
+}
+function ex1_combo() {
+  gsap.to("#ex1-box", {
+    x: 150, y: -30, rotation: 180, scale: 1.3,
+    duration: 1.2, ease: "power3.inOut"
+  });
+  document.getElementById("ex1-status").textContent = "x+rotation+scale 组合";
+}
+function ex1_reset() {
+  gsap.set("#ex1-box", { x: 0, y: 0, scale: 1, rotation: 0 });
+  document.getElementById("ex1-status").textContent = "已重置";
+}
+
+// ==================== Exercise 2 ====================
+function ex2_from() {
+  gsap.set("#ex2-circle", { scale: 1, y: 0, opacity: 1, x: 0, rotation: 0 });
+  gsap.from("#ex2-circle", {
+    scale: 0, y: -80, opacity: 0,
+    duration: 0.8, ease: "back.out(1.7)"
+  });
+}
+function ex2_fromTo() {
+  gsap.set("#ex2-box", { x: 0, rotation: 0, opacity: 1 });
+  gsap.fromTo("#ex2-box",
+    { x: -200, rotation: -180, opacity: 0 },
+    { x: 0, rotation: 0, opacity: 1, duration: 1, ease: "power3.out" }
+  );
+}
+function ex2_reset() {
+  gsap.set("#ex2-circle", { scale: 0, opacity: 0 });
+  gsap.set("#ex2-box", { opacity: 0 });
+}
+
+// ==================== Exercise 3 ====================
+let ex3CurrentEase = "power2.out";
+function ex3_ease(name, btn) {
+  ex3CurrentEase = name;
+  document.querySelectorAll("#ex3 .ease-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("ex3-status").textContent = "当前: " + name;
+}
+function ex3_run() {
+  gsap.set("#ex3-box", { x: 0 });
+  gsap.to("#ex3-box", { x: 300, duration: 1.5, ease: ex3CurrentEase });
+}
+function ex3_reset() {
+  gsap.set("#ex3-box", { x: 0 });
+}
+
+// ==================== Exercise 4 ====================
+function ex4_move() {
+  gsap.to("#ex4-box", { x: 200, y: -40, duration: 1, ease: "power2.out" });
+  document.getElementById("ex4-status").textContent = "x: 200, y: -40";
+}
+function ex4_rotate() {
+  gsap.to("#ex4-box", { rotation: 360, duration: 1.2, ease: "power2.inOut" });
+  document.getElementById("ex4-status").textContent = "rotation: 360";
+}
+function ex4_scale() {
+  gsap.to("#ex4-box2", { scale: 1.5, duration: 0.5, yoyo: true, repeat: 1, ease: "power2.inOut" });
+  document.getElementById("ex4-status").textContent = "scale: 1.5, yoyo + repeat";
+}
+function ex4_fade() {
+  gsap.to("#ex4-box2", { autoAlpha: 0, duration: 0.8 });
+  setTimeout(() => gsap.set("#ex4-box2", { autoAlpha: 1 }), 1000);
+  document.getElementById("ex4-status").textContent = "autoAlpha: 0 → visibility:hidden";
+}
+function ex4_reset() {
+  gsap.set("#ex4-box", { x: 0, y: 0, rotation: 0, scale: 1 });
+  gsap.set("#ex4-box2", { scale: 1, autoAlpha: 1 });
+  document.getElementById("ex4-status").textContent = "transform 属性走 GPU 合成层，性能最优";
+}
+
+// ==================== Exercise 5 ====================
+function ex5_simple() {
+  gsap.set("#ex5-grid .card", { y: 0, opacity: 1 });
+  gsap.to("#ex5-grid .card", { y: -20, stagger: 0.1, duration: 0.5, ease: "power2.out" });
+}
+function ex5_from() {
+  gsap.set("#ex5-grid .card", { y: 0, opacity: 1 });
+  gsap.from("#ex5-grid .card", {
+    y: 60, opacity: 0,
+    stagger: { amount: 0.6, from: "center" },
+    duration: 0.5, ease: "back.out(1.7)"
+  });
+}
+function ex5_random() {
+  gsap.set("#ex5-grid .card", { y: 0, opacity: 1 });
+  gsap.from("#ex5-grid .card", {
+    y: 60, opacity: 0,
+    stagger: { amount: 0.6, from: "random" },
+    duration: 0.5, ease: "power2.out"
+  });
+}
+function ex5_amount() {
+  gsap.set("#ex5-grid .card", { y: 0, opacity: 1 });
+  gsap.to("#ex5-grid .card", {
+    y: -30, scale: 1.08,
+    stagger: { amount: 0.8, from: "edges" },
+    duration: 0.4, ease: "power2.out"
+  });
+}
+function ex5_reset() {
+  gsap.set("#ex5-grid .card", { y: 0, opacity: 1, scale: 1 });
+}
+</script>
+
+</body>
+</html>
